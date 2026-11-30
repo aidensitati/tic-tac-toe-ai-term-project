@@ -1,6 +1,25 @@
 import tkinter as tk
 
-from game import create_board, place_mark, switch_player, check_winner, is_draw, get_ai_move
+try:
+    from .game import (
+        SearchStats,
+        check_winner,
+        create_board,
+        get_ai_move,
+        is_draw,
+        place_mark,
+        switch_player,
+    )
+except ImportError:
+    from game import (
+        SearchStats,
+        check_winner,
+        create_board,
+        get_ai_move,
+        is_draw,
+        place_mark,
+        switch_player,
+    )
 
 
 class TicTacToeGUI:
@@ -10,6 +29,8 @@ class TicTacToeGUI:
         self.root.resizable(False, False)
 
         self.human_mark = tk.StringVar(value="X")
+        self.difficulty = tk.StringVar(value="easy")
+        self.use_alpha_beta = tk.BooleanVar(value=True)
         self.ai_mark = "O"
         self.current_mark = "X"
         self.board = create_board()
@@ -52,12 +73,36 @@ class TicTacToeGUI:
             command=self.new_game
         ).pack(side="left", padx=10)
 
+        settings_frame = tk.Frame(self.root)
+        settings_frame.pack(pady=(4, 0))
+
+        tk.Label(settings_frame, text="Difficulty:").pack(side="left", padx=(0, 4))
+        tk.OptionMenu(
+            settings_frame,
+            self.difficulty,
+            "easy",
+            "medium",
+            "hard",
+        ).pack(side="left")
+        tk.Checkbutton(
+            settings_frame,
+            text="Alpha-beta pruning",
+            variable=self.use_alpha_beta,
+        ).pack(side="left", padx=8)
+
         self.status_label = tk.Label(
             self.root,
             text="",
             font=("Arial", 11)
         )
         self.status_label.pack(pady=8)
+
+        self.search_label = tk.Label(
+            self.root,
+            text="Last AI search: not run",
+            font=("Arial", 9),
+        )
+        self.search_label.pack(pady=(0, 5))
 
         board_frame = tk.Frame(self.root)
         board_frame.pack(padx=15, pady=5)
@@ -87,6 +132,7 @@ class TicTacToeGUI:
         self.ai_mark = switch_player(self.human_mark.get())
         self.current_mark = "X"
         self.game_over = False
+        self.search_label.config(text="Last AI search: not run")
 
         for button in self.buttons:
             button.config(text="", state="normal")
@@ -133,10 +179,24 @@ class TicTacToeGUI:
         if self.game_over:
             return
 
-        position = get_ai_move(self.board, "easy")
+        stats = SearchStats()
+        position = get_ai_move(
+            self.board,
+            self.difficulty.get(),
+            self.ai_mark,
+            self.use_alpha_beta.get(),
+            stats,
+        )
 
         if position is None:
             return
+
+        self.search_label.config(
+            text=(
+                f"Last AI search: {stats.nodes:,} nodes, {stats.leaves:,} leaves, "
+                f"{stats.cutoffs:,} cutoffs, {stats.elapsed_seconds * 1000:.3f} ms"
+            )
+        )
 
         place_mark(self.board, position, self.ai_mark)
         self.update_board_buttons()

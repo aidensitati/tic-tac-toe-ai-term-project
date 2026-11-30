@@ -37,6 +37,20 @@ This document records the manual tests used to confirm correct behavior in both 
 | GUI-08 | Game completion | Complete a win or draw | The interface displays the correct result message | Pass |
 | GUI-09 | Restart button | Click `Restart Game` | The board clears and a new game begins | Pass |
 
+## Phase 2 AI Checks
+
+| Check | Expected result | Result |
+|---|---|---|
+| AI wins immediately when a winning square is open | AI selects the winning square | Pass |
+| AI faces an immediate human threat | AI blocks the threat | Pass |
+| Alpha-beta is enabled or disabled | Both settings return the same minimax value | Pass |
+| Hard AI plays against every legal human move sequence | Human cannot force a win, whether AI is X or O | Pass |
+| Search statistics | AI reports nodes, leaves, cutoffs, and elapsed time | Pass |
+| Board state after search | Original board remains unchanged until the interface places the AI mark | Pass |
+| GUI computer-turn handler | Shared AI places X when the computer plays first and updates its search display | Pass |
+
+The performance benchmark also compared both search methods over all 4,520 reachable nonterminal board/turn positions. It confirmed matching minimax values and an 85.4% reduction in nodes with alpha-beta pruning in the recorded run. See `docs/phase_2_ai_report.md` for the measurements.
+
 ## Automated Test Summary
 
 The automated test suite was run using:
@@ -45,7 +59,7 @@ The automated test suite was run using:
 python -m unittest discover -s tests -v
 ```
 
-The test suite completed successfully with eight tests passing and the final result:
+The test suite completed successfully with 15 tests passing and the final result:
 
 ```text
 OK
@@ -60,7 +74,11 @@ The automated tests confirmed:
 - No false winner on a new board
 - Draw detection
 - Detection of a non-draw board
-- Legal move selection by the temporary AI
+- Legal AI move selection without changing the board
+- Immediate wins and defensive blocks
+- Matching minimax values with and without alpha-beta pruning
+- Hard-mode defense against every legal human play sequence
+- Difficulty depth settings and search counters
 
 ## Screenshot Evidence
 
